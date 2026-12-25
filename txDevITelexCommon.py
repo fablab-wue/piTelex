@@ -570,7 +570,13 @@ class TelexITelexCommon(txBase.TelexBase):
                     else:
                         l.warning('Received invalid i-Telex Packet: {}'.format(display_hex(data)))
                         packet_error = True
-
+                        # Invalid packet during connection initialization:
+                        # terminate connection immediately.
+                        if self._connected == ST.CON_INIT:
+                            l.warning("Invalid protocol during initialization, disconnecting")
+                            error = True
+                            break
+                            
                     if not packet_error:
                         if is_ascii is None:
                             l.info('Detected i-Telex connection')
